@@ -1,4 +1,4 @@
-data/
+data/*.pth
 results/
 __pycache__/
 *.pyc
