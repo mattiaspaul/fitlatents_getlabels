@@ -35,7 +35,7 @@ class FSQAutoEncoder(nn.Module):
     Encoder: convolutional stem (8x downsampling) + self-attention layers. Decoder: no skip connections
     (transposed convolutions, residual blocks, GroupNorm), so each image is decoded independently of the batch.
     dec_ch: one x2 upsampling per step. (128, 64, 32) = lean decoder (128^2; image via PixelShuffle, labels
-    upsampled bilinearly); (256, 128, 64, 32) = base decoder (full resolution).
+    upsampled bilinearly); (256, 128, 64, 32) = large decoder (full resolution).
     """
 
     def __init__(self, num_classes=6, levels=(8, 5, 5, 5), dim=256, depth=4, heads=8,

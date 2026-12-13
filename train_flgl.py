@@ -2,7 +2,7 @@
 then evaluate on the validation split along 0..50 fitting steps from the encoder and the atlas start.
 
     python train_flgl.py --seed 0                                  # FLGL lean (paper, Tab. 1)
-    python train_flgl.py --decoder base --seed 0                   # FLGL base (full-resolution decoder)
+    python train_flgl.py --decoder large --seed 0                  # FLGL large (full-resolution decoder)
     python train_flgl.py --latent_consistency 0.1 --seed 0         # optional latent consistency term (Eq. 1)
 
 Writes results/flgl_{tag}.pth (model + learned step sizes) and results/flgl_{tag}.json (Dice per step).
@@ -16,7 +16,7 @@ import torch
 
 from flgl import seed_all, load_jsrt, FSQAutoEncoder, LatentFitter, pretrain, meta_train, evaluate
 
-DECODERS = {"lean": (128, 64, 32), "base": (256, 128, 64, 32)}
+DECODERS = {"lean": (128, 64, 32), "large": (256, 128, 64, 32)}
 
 p = argparse.ArgumentParser()
 p.add_argument("--data", default="data/jsrt_img_and_seg.pth")

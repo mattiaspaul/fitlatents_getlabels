@@ -12,7 +12,7 @@ import torch
 from flgl import load_jsrt, FSQAutoEncoder, LatentFitter, evaluate
 
 CLASSES = ["lung R", "lung L", "clavicle R", "clavicle L", "heart"]   # labels 1..5 (patient right = image left)
-DECODERS = {"lean": (128, 64, 32), "base": (256, 128, 64, 32)}
+DECODERS = {"lean": (128, 64, 32), "large": (256, 128, 64, 32)}
 
 p = argparse.ArgumentParser()
 p.add_argument("ckpts", nargs="+")

@@ -127,7 +127,7 @@ Further options:
 
 | command | what it does |
 |---|---|
-| `python train_flgl.py --decoder base` | full-resolution *base* decoder (2.86M parameters) instead of the lean one |
+| `python train_flgl.py --decoder large` | full-resolution *large* decoder (2.86M parameters) instead of the lean one |
 | `python train_flgl.py --latent_consistency 0.1` | adds the latent consistency term (Eq. 1 of the paper): the test image's own FSQ code serves as a second fitting target, at the cost of one encoder pass per image |
 | `python train_flgl.py --no_aug` | without geometric augmentation (rotation ±10°, scaling ±10 %, translation ±5 %) |
 | `python evaluate.py ... --steps 0 5 15 50 100` | evaluate any number of fitting steps (step sizes beyond *K* reuse the last learned step size) |
