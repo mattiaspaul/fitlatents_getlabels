@@ -75,9 +75,9 @@ image. FLGL corrects it by fitting the latent to the image only.*
 ## Installation
 
 ```bash
-git clone https://github.com/mattiaspaul/fitlabels_getlatents.git
-cd fitlabels_getlatents
-pip install -r requirements.txt     # PyTorch >= 2.1, numpy, tqdm
+git clone https://github.com/mattiaspaul/fitlatents_getlabels.git
+cd fitlatents_getlabels
+pip install -r requirements.txt     # PyTorch >= 2.1, numpy, Pillow, tqdm
 ```
 
 The code is pure PyTorch, with no custom CUDA kernels. Meta-learning uses bfloat16 autocast on CUDA GPUs
@@ -87,19 +87,32 @@ The code is pure PyTorch, with no custom CUDA kernels. Meta-learning uses bfloat
 
 We use the public [JSRT database](http://db.jsrt.or.jp/eng.php) (247 chest radiographs; Shiraishi et al., AJR
 2000) with the SCR reference segmentations (van Ginneken et al., MedIA 2006). The licences of both datasets do not
-allow redistribution, so please obtain them from the original sources. The code expects a single file,
-`data/jsrt_img_and_seg.pth`, created with `torch.save`:
+allow redistribution, so please obtain them from the original sources. You need the 247 original `.IMG` files
+(2048×2048, 12 bit) and the SCR masks (`.gif` files in the folders `right lung`, `left lung`, `right clavicle`,
+`left clavicle`, `heart`). Then build the single data file used by the code:
 
-```python
-{"JSRT_img": FloatTensor[247, 256, 256],   # radiographs resampled to 256x256, any intensity range
- "JSRT_seg": FloatTensor[247, 256, 256]}   # labels 0 background, 1 right lung, 2 left lung,
-                                           #        3 right clavicle, 4 left clavicle, 5 heart
-                                           # (patient right = image left)
+```bash
+python prepare_jsrt.py --jsrt /path/to/jsrt_IMG_files --scr /path/to/scr_masks   # writes data/jsrt_img_and_seg.pth
 ```
 
-The fixed split is drawn by index, so the image order matters.<!-- TODO: state the image order / add the conversion script --> `flgl/data.py` then applies per-image min-max normalisation and uses
-square-root intensities as the reconstruction target. It draws the fixed random split into 200 training and 47
-validation images with `torch.manual_seed(247); torch.randperm(247)`.
+The file contains
+
+```python
+{"JSRT_img": FloatTensor[247, 256, 256],   # Lanczos-resampled radiographs (original 12-bit intensity scale)
+ "JSRT_seg": FloatTensor[247, 256, 256],   # labels 0 background, 1 right lung, 2 left lung,
+                                           #        3 right clavicle, 4 left clavicle, 5 heart
+                                           # (patient right = image left; clavicles drawn on top of the lungs)
+ "names": [...]}                           # image order: SCR fold1 (odd numbers), then fold2 (even numbers)
+```
+
+The image order matters, because the fixed split is drawn by index. `prepare_jsrt.py` uses the SCR fold order
+(JPCLN001, JPCLN003, …, JPCNN093, then JPCLN002, …, JPCNN092). `flgl/data.py` then applies per-image min-max
+normalisation, uses square-root intensities as the reconstruction target, and draws the fixed random split into
+200 training and 47 validation images with `torch.manual_seed(247); torch.randperm(247)`.
+
+We checked `prepare_jsrt.py` against the data file used for the paper on a subset of images. The order is
+identical, and the intensities agree to within 1–3 of about 4400 grey levels. The only exception is the outermost
+one to two pixel rows and columns, where the resampler treats image borders slightly differently.
 
 ## Reproducing the results
 
@@ -158,6 +171,7 @@ flgl/fitting.py   learned step sizes, test-time latent fitting, atlas selection,
 flgl/train.py     stage 1 joint pre-training, stage 2 meta-learning
 flgl/losses.py    SSIM, soft Dice, training objective, Dice metric
 flgl/data.py      JSRT loading, fixed split, geometric augmentation
+prepare_jsrt.py   builds data/jsrt_img_and_seg.pth from the original JSRT images and SCR masks
 train_flgl.py     training + evaluation script
 evaluate.py       evaluation of saved checkpoints over seeds
 ```
